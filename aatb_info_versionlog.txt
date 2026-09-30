@@ -385,3 +385,5 @@ Program history
 	 Changed IniFileMethods method to copy aatb_config_example.ini to aatb_config.ini if the
 	   config_ini file is not found (default after installation)
 	 Changed InnoSetup to overwrite "tools" files when reinstalling using flag ignoreversion
+     Changed "Delete Files" section in WalkDirectoryTree method to ignore compressed audio
+       directories for --misc-file-delete option

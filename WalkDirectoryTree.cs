@@ -493,31 +493,34 @@ namespace nsAATB
                         {
                             // get all FLAC files in FLAC directory
                             FLACFileList = FLACDirInfoPath.GetFiles(ALLFLAC);
-                            if (FLACFileList == null)
-                                WAVFileBackupExists = false;
-                            else
-                                WAVFileBackupExists = true;
-
-                            // match each wav file with corresponding flac file
-                            foreach (FileInfo wav in WAVFileList)
+                            // only process directory if FLAC files exist
+                            if (FLACFileList != null)
                             {
-                                FLACFileFound = false;
-                                foreach (FileInfo flac in FLACFileList)
+                                WAVFileBackupExists = true;
+                                // match each wav file with corresponding flac file
+                                foreach (FileInfo wav in WAVFileList)
                                 {
-                                    if (BaseNamesAreEqual(wav.Name, flac.Name))
+                                    FLACFileFound = false;
+                                    foreach (FileInfo flac in FLACFileList)
                                     {
-                                        // found correspond FLAC file in FLAC directory
-                                        FLACFileFound = true;
+                                        if (BaseNamesAreEqual(wav.Name, flac.Name))
+                                        {
+                                            // found correspond FLAC file in FLAC directory
+                                            FLACFileFound = true;
+                                            break;
+                                        }
+                                    }
+                                    if (!FLACFileFound)
+                                    {
+                                        Log.WriteLine("*** FLAC Backup file not found for " + wav.Name);
+                                        WAVFileBackupExists = false;
                                         break;
                                     }
                                 }
-                                if (!FLACFileFound)
-                                {
-                                    // set flag to prevent wav directory deletion
-                                    Log.WriteLine("*** FLAC Backup file not found for " + wav.Name);
-                                    WAVFileBackupExists = false;
-                                }
                             }
+                            else
+                                WAVFileBackupExists = false;
+
                             if (WAVFileBackupExists)
                             {
                                 // mark tracked audio directory for deletion
@@ -525,9 +528,7 @@ namespace nsAATB
                                 DirsMarkedForDeletion.Add(Dir.Path);
                             }
                             else
-                            {
-                                Log.WriteLine("*** WAV directory will be retained");
-                            }
+                                Log.WriteLine("*** WAV directory will be retained: " + Dir.Name);
                         }
                         else
                             Log.WriteLine("*** FLAC directory does not exist: " + FLACDirName);
@@ -558,19 +559,23 @@ namespace nsAATB
 
                 if (DeleteMiscFiles)
                 {
-                    // delete miscellaneous files created by sound editing process
-                    // search through all files in directory and delete the files
-                    // matching the regex patterns in FilesToDelete list
-                    foreach (FileInfo fi in AllFilesList)
+                    // ignore all compressed audio directories
+                    if (!(CompressedDirExtensions.Contains(Dir.Extension)))
                     {
-                        foreach (string ftd_regex in FilesToDelete)
+                        // delete miscellaneous files created by sound editing process
+                        // search through all files in directory and delete the files
+                        // matching the regex patterns in FilesToDelete list
+                        foreach (FileInfo fi in AllFilesList)
                         {
-                            Match FileToDeletePatternMatch = Regex.Match(fi.Name, @ftd_regex);
-                            if (FileToDeletePatternMatch.Success)
+                             foreach (string ftd_regex in FilesToDelete)
                             {
-                                Log.WriteLine("  Deleting file: " + fi.Name);
-                                DeleteFile(fi.FullName);
-                                break; // exit loop and get next file
+                                Match FileToDeletePatternMatch = Regex.Match(fi.Name, @ftd_regex);
+                                if (FileToDeletePatternMatch.Success)
+                                {
+                                    Log.WriteLine("  Deleting file: " + fi.Name);
+                                    DeleteFile(fi.FullName);
+                                    break; // exit loop and get next file
+                                }
                             }
                         }
                     }

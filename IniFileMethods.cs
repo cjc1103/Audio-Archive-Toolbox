@@ -32,7 +32,7 @@ namespace nsAATB
             try
             {
                 ConfigData = FileIniData.ReadFile(ConfigurationFilePath);
-                Log.WriteLine("Using configuration file: " + ConfigurationFileName);
+                Log.WriteLine("Using configuration file: " + ConfigurationFilePath);
             }
             catch (Exception)
             {
@@ -41,6 +41,41 @@ namespace nsAATB
 
             return ConfigData;
         } // end ReadConfiguration
+
+        static void GetIniData(IniData ConfigData)
+        {
+            /* Get data from configuration file
+             * Input:
+             *   ConfigData data structure previously created with ini file data
+             * Outputs:
+             *   INFOTXT and CUESHEET file extensions (global)
+             *   Default values of the infotext and cuesheet variables are set in the Program method
+             *   FilesToDelete and DirsToDelete are global lists defined in Program method
+             */
+
+            // [Settings]
+            // InfoTextFileExtension = <.extension>
+            INFOTXT = GetKeyValueFromConfigData(ConfigData, INFOTXTdefault, "Settings", "InfotextFileExtension");
+            ALLINFOTXT = "*." + INFOTXT;
+            if (Debug) Console.WriteLine("dbg: infotext file extension: {0}", INFOTXT);
+
+            // [Settings]
+            // CuesheetFileExtension = <.extension>
+            INFOCUE = GetKeyValueFromConfigData(ConfigData, INFOCUEdefault, "Settings", "CuesheetFileExtension");
+            ALLINFOCUE = "*." + INFOCUE;
+            if (Debug) Console.WriteLine("dbg: cuesheet extension: {0}", INFOCUE);
+
+            // [FilesToDelete]
+            // xx = <.extension>
+            FilesToDelete = GetListFromConfigData(ConfigData, "FilesToDelete");
+            if (Debug) Console.WriteLine("dbg: files to delete: {0}", string.Join(", ", FilesToDelete));
+
+            // [DirsToDelete]
+            // xx = <directory>
+            DirsToDelete = GetListFromConfigData(ConfigData, "DirsToDelete");
+            if (Debug) Console.WriteLine("dbg: dirs to delete: {0}", string.Join(", ", DirsToDelete));
+
+        } // end GetInidata
 
         static string[] ExpandCommandLineMacros(IniData ConfigData, string[] InputCommandLineList)
         {
@@ -116,7 +151,7 @@ namespace nsAATB
              * Output
              *   Key value matching input argument key
              */
-            string KeyValueFound = null;
+            string KeyValue = null;
 
             if (ConfigData != null)
             {
@@ -128,18 +163,20 @@ namespace nsAATB
                     // if key is found, expand command line with key value
                     if (k.KeyName == name)
                     {
-                        KeyValueFound = k.Value;
+                        KeyValue = k.Value;
                         break;
                     }
                 }
             } //end GetKeyValueFromConfigData
 
             // if key value not found, then return the initial value
-            if (KeyValueFound == null)
-                KeyValueFound = InitialValue;
+            if (KeyValue == null)
+                KeyValue = InitialValue;
+            
+            if (Debug) Console.WriteLine("dbg: key value set for section {0} {1}: {2}", section, name, KeyValue);
 
-            return KeyValueFound;
-        }
+            return KeyValue;
+        } //end GetKeyValueFromConfigData
 
         static List<string> GetListFromConfigData(IniData ConfigData, string section)
         {
@@ -164,38 +201,5 @@ namespace nsAATB
 
             return DataList;
         } //end GetListFromConfigData
-
-        static void GetIniData(IniData ConfigData)
-        {
-            /* Get data from configuration file
-             * Input:
-             *   ConfigData data structure previously created with ini file data
-             * Outputs:
-             *   INFOTXT and CUESHEET file extensions (global)
-             *   Default values of the infotext and cuesheet variables are set in the Program method
-             *   FilesToDelete and DirsToDelete are global lists defined in Program method
-             */
-
-            // [Settings]
-            // InfoTextFileExtension = <extension>
-            INFOTXT = GetKeyValueFromConfigData(ConfigData, INFOTXTdefault, "Settings", "InfotextFileExtension");
-            ALLINFOTXT = "*." + INFOTXT;
-            if (Debug) Console.WriteLine("dbg: infotext file externsion: {0}", INFOTXT);
-
-            // [Settings]
-            // CuesheetFileExtension = <extension>
-            INFOCUE = GetKeyValueFromConfigData(ConfigData, INFOCUEdefault, "Settings", "CuesheetFileExtension");
-            ALLINFOCUE = "*." + INFOCUE;
-            if (Debug) Console.WriteLine("dbg: cuesheet externsion: {0}", INFOCUE);
-
-            // [FilesToDelete]
-            // xx = <extension>
-            FilesToDelete = GetListFromConfigData(ConfigData, "FilesToDelete");
-
-            // [DirsToDelete]
-            // xx = <directory>
-            DirsToDelete = GetListFromConfigData(ConfigData, "DirsToDelete");
-
-        } // end GetInidata
     }
 }

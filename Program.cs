@@ -113,6 +113,7 @@ namespace nsAATB
             // miscellaneous files and directories to delete for cleanup
             FilesToDelete = new List<string>(),
             DirsToDelete = new List<string>(),
+            FilesMarkedForDeletion = new List<string>(),
             DirsMarkedForDeletion = new List<string>();
         static readonly int[]
             // quality parameter lists { lower, active, upper }
@@ -191,6 +192,23 @@ namespace nsAATB
             // initialize and write header to log
             LogFilePath = RootDir + BACKSLASH + LOGNAME;
             Log = new clLog(LogFilePath);
+
+            // check for debug flag first
+            if (argv != null)
+            {
+                // parse arguments and options in command line argv
+                foreach (string Command in argv)
+                {
+                    // Split each substring into arguments and options, delimited by '='
+                    (arg, opt) = SplitString(EQUALS, Command);
+                    switch (arg)
+                    {
+                         case "--debug":
+                            Debug = true;
+                            break;
+                    }
+                }
+            }
 
             // read configuration file data
             IniData ConfigData = ReadConfiguration(ConfigurationFileName, ProgramDir);
@@ -519,15 +537,14 @@ namespace nsAATB
                             Verbose = true;
                             break;
 
-                        // additonal logging for debugging
-                        case "--debug":
-                            Debug = true;
-                            break;
-
                         case "--ver":
                         case "--version":
                             // Log initialization has already printed version, so exit
                             Environment.Exit(0);
+                            break;
+
+                        case "--debug":
+                            // debug flag already processed, so do nothing 
                             break;
 
                         // argument not parsed

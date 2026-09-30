@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Globalization;
 using System.Text.RegularExpressions;
+using Windows.Graphics.Printing.OptionDetails;
 
 namespace nsAATB
 {
@@ -76,7 +77,7 @@ namespace nsAATB
              *     Prefix - characters before last delimiter
              *     Suffix - characters after last delimiter
              */
-            int 
+            int
                 index;
             string
                 Prefix = null,
@@ -252,5 +253,14 @@ namespace nsAATB
             Data = Regex.Replace(Data, @"\""$", "");
             return Data;
         } // end CleanDataString
+
+        static void PrintList(string ListName, List<string> DataList)
+        {
+            Console.WriteLine("{0}", ListName);
+            for (int i = 0; i < DataList.Count; i++)
+            {
+                Console.WriteLine("  {0}  {1}", i, DataList[i]);
+            }
+        } // end PrintList
     }
 }
