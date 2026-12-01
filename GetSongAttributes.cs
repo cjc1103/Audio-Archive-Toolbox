@@ -1,5 +1,7 @@
 ﻿using System;
 using System.Text.RegularExpressions;
+using Windows.ApplicationModel.Wallet;
+using System.IO;
 
 namespace nsAATB
 {
@@ -28,7 +30,7 @@ namespace nsAATB
                 ExternalOutput;
 
             ExternalProgram = "sox.exe";
-            
+
             // get bit length
             ExternalArguments = "--info"
                               + " -b"
@@ -36,7 +38,7 @@ namespace nsAATB
             ExternalOutput = RunProcess(ExternalProgram, ExternalArguments);
             // trim newline character from end
             BitLength = ExternalOutput.TrimEnd();
-            
+
             // get sample rate
             ExternalArguments = "--info"
                               + " -r"
@@ -90,5 +92,76 @@ namespace nsAATB
 
             return DurationMsec;
         } // end GetTrackDuration
+
+        static bool CheckTrackedAudioBitrate(clDirInfo Dir, FileInfo[] WAVFileList)
+        {
+            /*
+             * Checks that all audio files in a directory have the same bitrate and
+             *   the song bitrate equals the directory bitrate.
+             *   Note the tracked audio directory name = bitrate, e.g. 24-48
+             *   Only allowable bitrates are defined in AudioBitrates array
+             * Inputs:
+             *   clDirInfo Dir  object containing directory information
+             *   WAVFileList  array of FileInfo objects for WAV files in the directory
+             * Outputs:
+             *   Boolean value indicating whether all audio files have the same bitrate
+             */
+            bool WAVBitrateMatch = true;
+            string WAVFileBitrate;
+
+            foreach (FileInfo WAVFile in WAVFileList)
+            {
+                WAVFileBitrate = GetTrackBitrate(WAVFile.FullName);
+                if (WAVFileBitrate != Dir.Bitrate)
+                {
+                    Log.WriteLine("*** Bitrate mismatch for file: " + WAVFile.Name
+                                + " (" + WAVFileBitrate + ")");
+                    WAVBitrateMatch = false;
+                }
+            }
+            return WAVBitrateMatch;
+        }
+
+        static bool CheckRawAudioBitrate(clDirInfo Dir, FileInfo[] WAVFileList)
+        {
+            /*
+             * Checks that all audio files in raw directory have the same bitrate and
+             *   the file bitrate is contained in AudioBitrates array
+             *   Note: the Dir.Bitrate is "Raw" so cannot be used for comparison
+             * Inputs:
+             *   clDirInfo Dir  object containing directory information
+             *   WAVFileList  array of FileInfo objects for WAV files in the directory
+             * Outputs:
+             *   Boolean value indicating whether all audio files have the same bitrate
+             */
+            bool ValidBitrate = true;
+            string FirstTrackBitrate = null,
+                   WAVFileBitrate;
+
+            foreach (FileInfo WAVFile in WAVFileList)
+            {
+                WAVFileBitrate = GetTrackBitrate(WAVFile.FullName);
+                // check for bitrate mismatch between files
+                if (FirstTrackBitrate == null)
+                {
+                    FirstTrackBitrate = WAVFileBitrate;
+                }
+                else if (WAVFileBitrate != FirstTrackBitrate)
+                {
+                    Log.WriteLine("*** Bitrate mismatch for file: " + WAVFile.Name
+                                + " (" + WAVFileBitrate + ")");
+                    ValidBitrate = false;
+                }
+                // check for bitrate validity against allowable bitrates
+                if (!AudioBitrates.Contains(WAVFileBitrate))
+                {
+                    Log.WriteLine("*** Invalid bitrate for file: " + WAVFile.Name
+                                + " (" + WAVFileBitrate + ")");
+                    ValidBitrate = false;
+                }
+            }
+            return ValidBitrate;
+
+        } // end CheckAudioBitrate
     }
 }

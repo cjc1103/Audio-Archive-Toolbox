@@ -385,5 +385,14 @@ Program history
 	 Changed IniFileMethods method to copy aatb_config_example.ini to aatb_config.ini if the
 	   config_ini file is not found (default after installation)
 	 Changed InnoSetup to overwrite "tools" files when reinstalling using flag ignoreversion
+	 
+6.3	 2026-10-01
      Changed "Delete Files" section in WalkDirectoryTree method to ignore compressed audio
        directories for --misc-file-delete option
+	 Added CheckDirBitrate method to check wav file bitrates are valid
+	 Changed WalkDirectoryTree to check TRACKEDAUDIO wav files match the directory bitrate
+	 Changed WalkDirectoryTree to check RAW wav files have a valid bitrate.
+	 Corrected redundant error messages for incorrect bitrate in CheckTrackedAudioBitrate method
+	 Changed CheckRawAudioBitrate method to check for raw file bitrate mismatches
+	 Update .NET runtime to 10.0.15
+	   

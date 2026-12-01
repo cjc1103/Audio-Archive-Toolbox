@@ -31,40 +31,6 @@ namespace nsAATB
             return FileName;
         } // end SplitFileName
 
-        static (string, string) SplitFilePath(string InputPath)
-        {
-            /* Separates input path into two strings separated by the last occurrence
-             *   of the delimiter BACKSLASH
-             * Inputs:
-             *   Directory or file path
-             * Outputs:
-             *   Tuple (Path, FileName) where
-             *     Path - characters before last delimiter
-             *     FileName - characters after last delimter
-             */
-            int
-                index;
-            string
-                Path = null,
-                FileName = null;
-
-            if (InputPath != null)
-            {
-                index = InputPath.LastIndexOf(BACKSLASH);
-                if (index > 0)
-                {
-                    Path = InputPath.Substring(0, index);
-                    FileName = InputPath.Substring(index + 1);
-                }
-                else
-                {
-                    Path = null;
-                    FileName = InputPath;
-                }
-            }
-            return (Path, FileName);
-        } // end SplitFilePath
-
         static (string, string) SplitString(string Delimiter, string InputName)
         {
             /* Separates input name into two strings separated by the last occurrence
@@ -239,7 +205,7 @@ namespace nsAATB
                 return Regex.Match(InputDate, @DateFormat).Success;
             else
                 return false;
-        }
+        } // end ValidateDate
 
         static string CleanDataString(string Data)
         {

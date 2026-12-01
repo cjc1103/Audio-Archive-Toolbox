@@ -62,7 +62,7 @@ namespace nsAATB
             DirInfoPopulated = false;
             DirTrackInfoPopulated = false;
 
-            // populate directory metadata - exclude root directory
+            // populate directory information - exclude root directory
             if (Dir.Path != RootDir)
                 GetDirInformation(Dir);
 
@@ -101,65 +101,75 @@ namespace nsAATB
                             // tracked wav audio directory
                             if (Dir.Type == TRACKEDAUDIO)
                             {
-                                // populate track metadata - once for each tracked audio directory
-                                if (!DirTrackInfoPopulated)
+                                // check all wav files have the same bitrate, and bitrate matches directory name
+                                if (CheckTrackedAudioBitrate(Dir, WAVFileList))
                                 {
-                                    GetTrackMetadata(Dir, WAVFileList);
-                                    DirTrackInfoPopulated = true;
-                                }
-
-                                // create or overwrite compressed audio subdirectory
-                                CompAudioDirName = Dir.ParentBaseName + PERIOD + Dir.Bitrate + PERIOD + CompAudioDirExtension;
-                                CompAudioDirPath = Dir.ParentPath + BACKSLASH + CompAudioDirName;
-                                if ((Directory.Exists(CompAudioDirPath) && Overwrite)
-                                    || (!Directory.Exists(CompAudioDirPath) && CreateDir(CompAudioDirPath)))
-                                {
-                                    // compress audio files
-                                    Log.WriteLine("  Converting to " + CompAudioFormat.ToUpper() + ": " + CompAudioDirName);
-                                    CompAudioFileList = ConvertFromWAV(CompAudioFormat, Dir, CompAudioDirPath, WAVFileList);
-
-                                    // create MD5 Checksum
-                                    if (CreateMD5)
+                                    // populate track metadata - once for each tracked audio directory
+                                    if (!DirTrackInfoPopulated)
                                     {
-                                        MD5FilePath = CompAudioDirPath + BACKSLASH + CompAudioDirName + PERIOD + MD5;
-                                        CreateMD5ChecksumFile(MD5FilePath, CompAudioFileList, WriteLogMessage);
+                                        GetTrackMetadata(Dir, WAVFileList);
+                                        DirTrackInfoPopulated = true;
                                     }
 
-                                    // create other reports - FLAC only
-                                    if (CompAudioFormat == FLAC)
+                                    // create or overwrite compressed audio subdirectory
+                                    CompAudioDirName = Dir.ParentBaseName + PERIOD + Dir.Bitrate + PERIOD + CompAudioDirExtension;
+                                    CompAudioDirPath = Dir.ParentPath + BACKSLASH + CompAudioDirName;
+                                    if ((Directory.Exists(CompAudioDirPath) && Overwrite)
+                                        || (!Directory.Exists(CompAudioDirPath) && CreateDir(CompAudioDirPath)))
                                     {
-                                        // create FLAC Fingerprint (FFP) file
-                                        if (CreateFFP)
+                                        // compress audio files
+                                        Log.WriteLine("  Converting to " + CompAudioFormat.ToUpper() + ": " + CompAudioDirName);
+                                        CompAudioFileList = ConvertFromWAV(CompAudioFormat, Dir, CompAudioDirPath, WAVFileList);
+
+                                        // create MD5 Checksum
+                                        if (CreateMD5)
                                         {
-                                            FFPFilePath = CompAudioDirPath + BACKSLASH + CompAudioDirName + PERIOD + FFP;
-                                            CreateFFPChecksumFile(FFPFilePath, CompAudioFileList, WriteLogMessage);
+                                            MD5FilePath = CompAudioDirPath + BACKSLASH + CompAudioDirName + PERIOD + MD5;
+                                            CreateMD5ChecksumFile(MD5FilePath, CompAudioFileList, WriteLogMessage);
                                         }
 
-                                        // create shntool length report (requires flac 1.3.2)
-                                        if (CreateSHNRPT)
+                                        // create other reports - FLAC only
+                                        if (CompAudioFormat == FLAC)
                                         {
-                                            SHNReportPath = CompAudioDirPath + BACKSLASH + CompAudioDirName + PERIOD + SHNRPT;
-                                            CreateSHNReport(SHNReportPath, CompAudioFileList);
+                                            // create FLAC Fingerprint (FFP) file
+                                            if (CreateFFP)
+                                            {
+                                                FFPFilePath = CompAudioDirPath + BACKSLASH + CompAudioDirName + PERIOD + FFP;
+                                                CreateFFPChecksumFile(FFPFilePath, CompAudioFileList, WriteLogMessage);
+                                            }
+
+                                            // create shntool length report (requires flac 1.3.2)
+                                            if (CreateSHNRPT)
+                                            {
+                                                SHNReportPath = CompAudioDirPath + BACKSLASH + CompAudioDirName + PERIOD + SHNRPT;
+                                                CreateSHNReport(SHNReportPath, CompAudioFileList);
+                                            }
                                         }
-                                    }
 
-                                    // create m3u Playlist
-                                    if (CreateM3U)
-                                    {
-                                        M3UFilePath = CompAudioDirPath + BACKSLASH + CompAudioDirName + PERIOD + M3U;
-                                        CreateM3UPlaylist(Dir, M3UFilePath, CompAudioFileList);
-                                    }
+                                        // create m3u Playlist
+                                        if (CreateM3U)
+                                        {
+                                            M3UFilePath = CompAudioDirPath + BACKSLASH + CompAudioDirName + PERIOD + M3U;
+                                            CreateM3UPlaylist(Dir, M3UFilePath, CompAudioFileList);
+                                        }
 
-                                    // copy infotext files to destination directory, as appropriate
-                                    if (UseInfotext)
-                                        CopyTextFile(Dir.InfotextPath, CompAudioDirPath);
-                                    if (UseCuesheet)
-                                        CopyTextFile(Dir.CuesheetPath, CompAudioDirPath);
+                                        // copy infotext files to destination directory, as appropriate
+                                        if (UseInfotext)
+                                            CopyTextFile(Dir.InfotextPath, CompAudioDirPath);
+                                        if (UseCuesheet)
+                                            CopyTextFile(Dir.CuesheetPath, CompAudioDirPath);
+                                    }
+                                    else
+                                        Log.WriteLine("*** " + CompAudioFormat.ToUpper()
+                                                    + " directory already exists, use overwrite option to replace\n"
+                                                    + "    " + CompAudioDirName);
                                 }
                                 else
-                                    Log.WriteLine("*** " + CompAudioFormat.ToUpper()
-                                                + " directory already exists, use overwrite option to replace\n"
-                                                + "    " + CompAudioDirName);
+                                {
+                                    // bitrate mismatch, break out of loop
+                                    Log.WriteLine("*** Skipping compression for this directory");
+                                    break;
+                                }
                             }
 
                             // raw audio directory
@@ -168,18 +178,27 @@ namespace nsAATB
                                 // create or overwrite raw audio files
                                 CompAudioDirName = Dir.Name;
                                 CompAudioDirPath = Dir.Path;
-                                if (!FLACExists || (FLACExists && Overwrite))
+
+                                // check flac file bitdepth between 16 and 24 bits, inclusive
+                                if (CheckRawAudioBitrate(Dir, WAVFileList))
                                 {
-                                    if (Debug) PrintFileList(WAV, WAVFileList);
-                                    Log.WriteLine("  Converting to FLAC: " + CompAudioDirName);
+                                    if (!FLACExists || (FLACExists && Overwrite))
+                                    {
+                                        // compress raw audio files, return list is discarded
+                                        Log.WriteLine("  Converting to FLAC: " + CompAudioDirName);
+                                        ConvertFromWAV(FLAC, Dir, CompAudioDirPath, WAVFileList);
 
-                                    // compress raw audio files, return list is discarded
-                                    ConvertFromWAV(FLAC, Dir, CompAudioDirPath, WAVFileList);
-
-                                    // Note: md5, ffp, shtool report and m3u playlists are not used for raw files
+                                        // Note: md5, ffp, shtool report and m3u playlists are not used for raw files
+                                    }
+                                    else
+                                        Log.WriteLine("*** FLAC files already exist, use overwrite option to replace");
                                 }
                                 else
-                                    Log.WriteLine("*** FLAC files already exist, use overwrite option to replace");
+                                {
+                                    // bitrate mismatch, break out of loop
+                                    Log.WriteLine("*** Skipping compression for this directory");
+                                    break;
+                                }
                             }
                         }
                     }
@@ -590,7 +609,7 @@ namespace nsAATB
 
             // = = = = = = = = Recursion = = = = = = = = 
 
-            // Find all subdirectories of the current directory
+            // find all subdirectories of the current directory
             SubDirs = CurrentDir.GetDirectories();
             foreach (DirectoryInfo dirname in SubDirs)
             {
@@ -598,16 +617,8 @@ namespace nsAATB
                 SubDirPath = SplitDirPath(RootDir, dirname.FullName);
                 // log entire subdirectory path below root dir
                 Log.WriteLine("Directory: " + SubDirPath);
-                // Walk the directory tree for each subdirectory
-                try
-                {
-                    WalkDirectoryTree(dirname);
-                }
-                catch (Exception)
-                {
-                    // Log error System.IO.DirectoryNetFoundException
-                    Log.WriteLine("*** Directory not found: " + dirname.Name);
-                }
+                // walk the directory tree for each subdirectory
+                WalkDirectoryTree(dirname);
             }
         } // end WalkDirectoryTree
     }
