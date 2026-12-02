@@ -14,7 +14,7 @@
 ; script to modify Windows environment path
 #include "environment.iss"
 #define AATBName "Audio Archive Toolbox"
-#define AATBVer "6.3.1"
+#define AATBVer "6.3.2"
 #define SourceDir "d:\source"
 #define AATBRootDir "d:\source\Audio Archive Toolbox"
 #define AATBDistDir "\bin\x64\Release\net10.0-windows10.0.22000.0"

@@ -13,7 +13,7 @@ namespace nsAATB
             int i;
             bool FoundValidFormat;
 
-            // Check for mutually exclusive and conflicting flags for primary modes
+            // check for mutually exclusive and conflicting flags for primary modes
             // if more than one of these conditions is true, the program is terminated immediately  
             if (Convert.ToInt32(CompressAudio )
               + Convert.ToInt32(VerifyAudio )
@@ -25,10 +25,12 @@ namespace nsAATB
               + Convert.ToInt32(CreateCuesheet)
               + Convert.ToInt32(DeleteAudio) != 1)
             {
-                Log.WriteLine("Input error: Conflicting options\n"
+                Log.WriteLine("Input error: Conflicting or missing primary modes\n"
                    + "Choose compress, verify, decompress, join, rename, delete, convert, convert bitrate, or create cuesheet");
                 Environment.Exit(0);
             }
+
+            // check for metadata option conflicts
             if (CreateCuesheet && UseCuesheet)
             {
                 Log.WriteLine("Input error: Conflicting cuesheet options\n"
@@ -43,7 +45,7 @@ namespace nsAATB
             }
 
             // Compress wav audio
-            if (CompressAudio )
+            if (CompressAudio)
             {
                 Log.WriteLine("Compress WAV audio files");
                 FoundValidFormat = false;
@@ -55,7 +57,7 @@ namespace nsAATB
                 }
                 if (!FoundValidFormat)
                 {
-                    Log.WriteLine("No valid compression format specified");
+                    Log.WriteLine("Input error: No valid compression format specified");
                     Environment.Exit(0);
                 }
                 PrintCompressionOptions();
@@ -77,7 +79,7 @@ namespace nsAATB
             }
 
             // Verify compressed audio
-            if (VerifyAudio )
+            if (VerifyAudio)
             {
                 Log.WriteLine("Verify compressed audio files");
                 if (CheckFormatBitrate(FLAC, RAW))
@@ -116,21 +118,7 @@ namespace nsAATB
                     Log.WriteLine("Create/Update M3U playlist");
             }
 
-            // Convert audio to another format
-            if (ConvertAudioFormat)
-            {
-                Log.WriteLine("Convert audio files to WAV");
-                // valid conversion formats are defined in AudioConversionFormats array
-                // check for unique format set with RAW flag
-                if (!CheckUniqueFormat(AudioConversionFormats, RAW))
-                {
-                    Log.WriteLine("Input error: Select one valid conversion format");
-                    Environment.Exit(0);
-                }
-                PrintCompressionOptions();
-            }
-
-            // Decompress audio to wav
+            // Decompress lossless audio to wav
             if (DecompressAudio)
             {
                 Log.WriteLine("Decompress audio files to WAV");
@@ -143,7 +131,7 @@ namespace nsAATB
                 }
                 if (!FoundValidFormat)
                 {
-                    Log.WriteLine("No valid decompression format specified");
+                    Log.WriteLine("Input error: No valid decompression format specified");
                     Environment.Exit(0);
                 }
                 PrintCompressionOptions();
@@ -170,6 +158,20 @@ namespace nsAATB
                 if (!CheckUniqueBitrate(AudioBitrates, WAV))
                 {
                     Log.WriteLine("Input error: Select one valid WAV bitrate");
+                    Environment.Exit(0);
+                }
+                PrintCompressionOptions();
+            }
+
+            // Convert audio to another format
+            if (ConvertAudioFormat)
+            {
+                Log.WriteLine("Convert audio files to WAV");
+                // valid conversion formats are defined in AudioConversionFormats array
+                // check for unique format set with RAW flag
+                if (!CheckUniqueFormat(AudioConversionFormats, RAW))
+                {
+                    Log.WriteLine("Input error: Select one valid conversion format");
                     Environment.Exit(0);
                 }
                 PrintCompressionOptions();
@@ -224,14 +226,11 @@ namespace nsAATB
             // Delete redundant audio files
             if (DeleteAudio)
             {
+                Log.WriteLine("Delete redundant audio files");
                 if (CheckFormatBitrate(WAV, ANYBITRATE))
-                {
-                    Log.WriteLine("Delete redundant audio files");
                     DeleteWAVFiles = true;
-                }
                 if (DeleteMiscFiles)
                     Log.WriteLine("Delete miscellaneous files and directories");
-                // check at least one option is selected
                 if (!DeleteWAVFiles && !DeleteMiscFiles)
                 {
                     Log.WriteLine("Input error: Specify wav bitrate or miscellaneous files to delete");

@@ -76,8 +76,35 @@ namespace nsAATB
             if (Debug) Console.WriteLine("dbg: dirs to delete: {0}", string.Join(", ", DirsToDelete));
 
         } // end GetInidata
+                
+        static string[][] GetMacrosFromConfigData(IniData ConfigData)
+        {
+            /* Retrieve macros from configuration file
+             * Inputs:
+             *   ConfigData  data structure previously created with configuration file data
+             * Outputs:
+             *   Macros      two dimension string array of macros defined in configuration ini file
+             */
+            List<List<string>> MacroList = new List<List<string>>();
+            if (ConfigData != null)
+            {
+                // Get the SectionData from the section "Macros"
+                KeyDataCollection MacroKeys = ConfigData["Macros"];
 
-        static string[] ExpandCommandLineMacros(IniData ConfigData, string[] InputCommandLineList)
+                // build list from all key values in this section
+                foreach (KeyData k in MacroKeys)
+                {
+                    List<string> MacroPair = new List<string> {k.KeyName, k.Value};
+                    MacroList.Add(MacroPair);
+                }
+            }
+            // convert list to two dimensional string array
+            string[][] Macros = MacroList.Select(x => x.ToArray()).ToArray();
+
+            return Macros;
+        } //end GetMacrosFromConfigData
+
+        static string[] ExpandCommandLineMacros(string[][] Macros, string[] InputCommandLineList)
         {
             /* expands the input command line to include macros defined in the configuration file
              *
@@ -93,21 +120,21 @@ namespace nsAATB
             string[] ExpandedCommandLineList = null;
             bool KeyFound;
 
-            // if configuration data is available, then expand command line macros
-            if (ConfigData != null)
-            {
-                // Get the SectionData from the section "Macros"
-                KeyDataCollection MacroKeys = ConfigData["Macros"];
+            // initialize Expanded Command List to input command line list
+            ExpandedCommandLineList = InputCommandLineList;
 
-                // iterate through all keys in collection
-                // if arg equals key name then return key value
-                foreach (string CommandSubstring in InputCommandLineList)
+            // iterate through all keys in collection
+            // if arg equals key name then return key value
+            foreach (string Command in InputCommandLineList)
+            {
+                // Split each substring s into arguments and options, delimited by '='
+                // ignore opt here, as the macro value will be substituted if found
+                (arg, opt) = SplitString(EQUALS, Command);
+                KeyFound = false;
+                for (int i = 0; i < Macros.GetLength(0); i++)
                 {
-                    // Split each substring s into arguments and options, delimited by '='
-                    // ignore opt here, as the macro value will be substituted if found
-                    (arg, opt) = SplitString(EQUALS, CommandSubstring);
-                    KeyFound = false;
-                    foreach (KeyData key in MacroKeys)
+                    // retrieve key name and value from macros array
+                    var key = new {KeyName = Macros[i][0], Value = Macros[i][1]};
                     {
                         // if key is found, expand command line with key value
                         if (key.KeyName == arg)
@@ -117,24 +144,23 @@ namespace nsAATB
                             break;
                         }
                     }
-                    // if key is not found, concatenate substring to expanded command line
-                    if (!KeyFound)
-                        ExpandedCommandLine += CommandSubstring + SPACE;
                 }
+                // if key is not found, concatenate substring to expanded command line
+                if (!KeyFound)
+                    ExpandedCommandLine += Command + SPACE;
             }
-            else
-            {
-                // no configuraton data - ini file not found or empty
-                // output will be set to the input command line without substitutions
-                // if input command line is null, then expanded command line will also be null
-                ExpandedCommandLineList = InputCommandLineList;
-            }
-
             if (ExpandedCommandLine != null)
             {
                 // convert non-empty expanded command line string to list
                 // arguments are separated in command line by a space
                 ExpandedCommandLineList = ExpandedCommandLine.Split(SPACE, StringSplitOptions.RemoveEmptyEntries);
+            }
+
+            if (Debug)
+            {
+                Console.WriteLine("dbg: Expanded command line arguments:");
+                foreach (string Command in ExpandedCommandLineList)
+                    Console.WriteLine("  " + Command);
             }
 
             return ExpandedCommandLineList;

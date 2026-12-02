@@ -386,7 +386,7 @@ Program history
 	   config_ini file is not found (default after installation)
 	 Changed InnoSetup to overwrite "tools" files when reinstalling using flag ignoreversion
 	 
-6.3	 2026-10-01
+6.3	 2026-12-02
      Changed "Delete Files" section in WalkDirectoryTree method to ignore compressed audio
        directories for --misc-file-delete option
 	 Added CheckDirBitrate method to check wav file bitrates are valid
@@ -394,5 +394,7 @@ Program history
 	 Changed WalkDirectoryTree to check RAW wav files have a valid bitrate.
 	 Corrected redundant error messages for incorrect bitrate in CheckTrackedAudioBitrate method
 	 Changed CheckRawAudioBitrate method to check for raw file bitrate mismatches
+	 Separated building macro list from ExpandComandLineMacros into a new method called  GetMacrosFromConfigData, using a two dimensional string array.
+	 Changed PrintHelp method to print out the macros from the configuration file.
 	 Update .NET runtime to 10.0.15
 	   

@@ -134,6 +134,8 @@ namespace nsAATB
                 opusQuality,
                 alacQuality,
                 flacQuality };
+            // two dimensional string array of macros defined in configuration ini file
+        static string[][] Macros;
         static bool
             // set default value for bool flags
             CreateMD5 = false,
@@ -182,7 +184,7 @@ namespace nsAATB
              */
 
             string
-               arg, opt, UserInput;
+                arg, opt, UserInput;
             string[]
                 ExpandedCommandLineArgs;
 
@@ -194,8 +196,8 @@ namespace nsAATB
             Log = new clLog(LogFilePath);
 
             // check for debug flag first
-            if (argv != null)
-            {
+            //if (argv != null)
+            //{
                 // parse arguments and options in command line argv
                 foreach (string Command in argv)
                 {
@@ -208,19 +210,19 @@ namespace nsAATB
                             break;
                     }
                 }
-            }
+            //}
 
             // read configuration file data
             IniData ConfigData = ReadConfiguration(ConfigurationFileName, ProgramDir);
-
             // get user defined variables from configuration file data, if present
             GetIniData(ConfigData);
-
-            // expand command line argv with macro definitions from configuration file data, if present
-            ExpandedCommandLineArgs = ExpandCommandLineMacros(ConfigData, argv);
+            // extract macros from configuration file data, if present
+            Macros = GetMacrosFromConfigData(ConfigData);
+            // expand command line argv with macro definitions, if present
+            ExpandedCommandLineArgs = ExpandCommandLineMacros(Macros, argv);
 
             // check arguments exist
-            if (ExpandedCommandLineArgs != null)
+            if (ExpandedCommandLineArgs.Length != 0)
             {
                 // initialize boolean array for selecting format and bitrate
                 InitFormatBitrate();
@@ -233,7 +235,6 @@ namespace nsAATB
 
                     switch (arg)
                     {
-                     
                         // PRIMARY MODES
                         case "-c":
                         case "--compress":
@@ -527,7 +528,7 @@ namespace nsAATB
                         // print program options and exit
                         case "-h":
                         case "--help":
-                            PrintHelp();
+                            PrintHelp(Macros);
                             Environment.Exit(0);
                             break;
 
@@ -588,8 +589,8 @@ namespace nsAATB
                     Log.WriteLine(">>> Terminated by user input");
             }
             else
-                // no arguments - print list of commands and exit
-                PrintHelp();
+                // no arguments - print list of commands including macros and exit
+                PrintHelp(Macros);
 
         } // end Main
     }
