@@ -95,8 +95,7 @@ namespace nsAATB
 
         static bool CheckTrackedAudioBitrate(clDirInfo Dir, FileInfo[] WAVFileList)
         {
-            /*
-             * Checks that all audio files in a directory have the same bitrate and
+            /* Checks that all audio files in a directory have the same bitrate and
              *   the song bitrate equals the directory bitrate.
              *   Note the tracked audio directory name = bitrate, e.g. 24-48
              *   Only allowable bitrates are defined in AudioBitrates array
@@ -124,8 +123,7 @@ namespace nsAATB
 
         static bool CheckRawAudioBitrate(clDirInfo Dir, FileInfo[] WAVFileList)
         {
-            /*
-             * Checks that all audio files in raw directory have the same bitrate and
+            /* Checks that all audio files in raw directory have the same bitrate and
              *   the file bitrate is contained in AudioBitrates array
              *   Note: the Dir.Bitrate is "Raw" so cannot be used for comparison
              * Inputs:

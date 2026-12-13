@@ -77,9 +77,10 @@ Required file input
      24 bit, 48.0 kHz (24-48)
      24 bit, 88.0 kHz (24-88)
      24 bit, 96.0 kHz (24-96)
-     Entering in a non-supported bitrate will result in no processing
-  Note: program could be extended to support other audio bitrates by
-     modifying the AudioFormatBitrate array
+     (32 bit processing is not supported because flac will not compress 32 bit wav files,
+     and sox will not convert 32 bit wav files to 16 or 24 bit)
+  Note: Entering in a non-supported bitrate will result in no processing. The program
+  could be extended to support other audio bitrates by modifying the AudioFormatBitrate array
  
 Directory naming conventions
  
@@ -92,7 +93,7 @@ Input directory and file structure format
   Live recording [optional stage info]
   <D><dd> <artist> <date>[.<stage>]
   <D><dd> <artist>_<date>[.<stage>]
-     <dirname>.infotext (optional concert information file)
+     <dirname>.info.txt (optional concert information file)
      <dirname>.info.cue (optional cue file for burning CDs)
      <D><bitdepth-samplerate>
        Contains the uncompressed wav audio files. The directbory name is
@@ -128,14 +129,14 @@ Info file format
   Artist
   Venue
   Location
-  Date
+  Date <yyyy-mm-dd>
   
   (info header format #2 - no labels):
   Artist
   Event
   Stage
   Location
-  Date
+  Date <yyyy-mm-dd>
   
   (alternate info header format, using labels as follows):
   PERFORMER <Artist name>
@@ -150,7 +151,7 @@ Info file format
   Recording technical data and credits
   
   Track List
-  (track number can be in the format dd<sp>, dd.<sp> with/without leading zeroes)
+  (track number can be in the format dd<space>, or dd.<space> with/without leading zeroes)
   01 <track title>
   02 <track title>
   :
