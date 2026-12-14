@@ -91,14 +91,13 @@ Input directory and file structure format
      <D>16-44 (Note: only valid bitrate, ripped from commercial CDs)
      
   Live recording [optional stage info]
-  <D><dd> <artist> <date>[.<stage>]
   <D><dd> <artist>_<date>[.<stage>]
-     <dirname>.info.txt (optional concert information file)
-     <dirname>.info.cue (optional cue file for burning CDs)
+        <dirname>.info.txt (optional concert information file)
+        <dirname>.info.cue (optional cuesheet for burning CDs)
      <D><bitdepth-samplerate>
-       Contains the uncompressed wav audio files. The directbory name is
-       the bitrate of the audio files, e.g, "16-44", "24-48", etc.
-     <D>Audio: contains "raw" (unedited) wav audio files
+        Contains the uncompressed wav audio files. The directory name is
+        the bitrate of the audio files, e.g, "16-44", "24-48", etc.
+     <D>Raw: contains "raw" (unedited) wav audio files
  
    Limitations: Any prefix number in directory name is ignored, for when concert
  	    folder names are prefaced with a sequence number. This means any band with a
@@ -184,35 +183,38 @@ basic operations (mutually exclusive)
   -c|--compress          compress wav PCM format audio to a compressed audio format
       [-i|--use-infotext] | [-e|--use-cuesheet]  
                          read metadata from an infotext concert information file, or
-						 read metadata from cuesheet (.cue) for commercial recordings
+						 read metadata from cuesheet for commercial recordings
       -p|--m3u-playlist  create m3u playlist file for all audio files in directory
   -v|--verify            verify flac files are correct by checking md5 and ffp checksum files
       [-i|--use-infotext] | [-e|--use-cuesheet]  
                          read metadata from an infotext concert information file, or
-						 read metadata from cuesheet (.cue) for commercial recordings
+						 read metadata from cuesheet for commercial recordings
       --md5              creates/updates md5 checksum files
       --ffp              creates/updates ffp checksum files
       --shn              creates/updates shntool report files
-      -a|--all-reports   combines --md5 --ffp --shn options
-      -t|--tag			update audio file tags (metadata)
+      -all|--all-reports combines --md5 --ffp --shn options
+      -t|--tag			 update audio file tags (metadata)
   -d|--decompress        decompress lossless files to wav format
-     --alac=<bitrate>|all  Apple Lossless Audio Compression (except raw files)
-     --flac=<bitrate>|raw|all  Freeware Lossless Audio Compression
-  -j|--join				joins tracked wav format files into one contiguous wav file
-	 --wav=<bitrate>		specifies bitrate of wav files to be joined
-  -r|--rename-wav-files	renames wav files in <bitrate> directory
-	 --wav=<bitrate>		specifies bitrate of wav files to be renamed
-  -y|--convert-to-wav    convert to wav format
-      --shn				convert shn lossless format to wav
-      --aif				convert apple aif format to wav
-      --wma				convert windows media wma format to wav
-  -z|--convert-to-bitrate   convert wav files to bitrate
-     --wav=<bitrate>     convert wav files of bitrate
+     --alac=[<bitrate>|all]  Apple Lossless Audio Compression (except raw files)
+     --flac=[<bitrate>|raw|all]  Freeware Lossless Audio Compression
+  -j|--join				 joins tracked wav format files into one contiguous wav file
+	 --wav=<bitrate>	 specifies bitrate of wav files to be joined
+  -r|--rename-wav-files	 renames wav files in <bitrate> directory
+	 --wav=<bitrate>	 specifies bitrate of wav files to be renamed
+      [-i|--use-infotext] | [-e|--use-cuesheet]  
+                         read metadata from an infotext concert information file, or
+						 read metadata from cuesheet for commercial recordings
+  -y|--convert-to-wav    convert other lossless formats to wav format
+      --shn				 convert shn format to wav
+      --aif				 convert apple aif format to wav
+      --wma				 convert windows media wma format to wav
+  -z|--convert-to-bitrate=<bitrate>   convert wav files to specified bitrate
+     --wav=<bitrate>     specifies bitrate of wav files to be converted
   -s|--create-cuesheet   create cuesheet from wav files
-     -i|--use-infotext   read metadata from an infotext concert information file
-     --wav=<bitrate>     use wav files of bitrate
+     --wav=<bitrate>     specifies bitrate of wav files to be used for cuesheet creation
+      [-i|--use-infotext] read metadata from an infotext concert information file
   -x|--delete            delete redundant files after compression is complete
-     --wav=<bitrate>|raw|all  Delete all input wav directories for the specified bitrate
+     --wav=[<bitrate>|all]  delete input wav directories for the specified bitrate (except raw)
      [--misc|--misc-files-delete]  Delete misc files and directories specified in the config file
 
 compression and verification arguments
@@ -224,15 +226,15 @@ compression and verification arguments
   --ogg-quality=<value>  ogg compression parameter
   --opus=<bitrate>       compress wav to opus format (.opus)
   --opus-quality=<value> opus compression parameter
-  --alac=<bitrate>|raw|all Apple Lossless Audio Codec (.alac)
+  --alac=[<bitrate>|raw|all] Apple Lossless Audio Codec (.alac)
   --alac-quality=<value> placeholder, not currently implemented in qaac64
-  --flac=<bitrate>|raw|all Freeware Lossless Audio Codec (.flac)
+  --flac=[<bitrate>|raw|all] Freeware Lossless Audio Codec (.flac)
   --flac-quality=<value> flac compression parameter
 
 compression <bitrate> format
-  =<bitdepth>-<samplerate> e.g 16-44, 24-48, etc.
-  =raw                   raw audio format, in the "Audio" subdirectory
-  =all or no option      all bitrates
+  <format>=<bitdepth>-<samplerate> e.g 16-44, 24-48, etc.
+  wav|flac=raw           raw audio format, in the "Audio" subdirectory
+  <format>=all or no option  all bitrates
   
 additional options
   --lc|--lower-case      convert subdirectory names to lower case
@@ -244,11 +246,14 @@ additional options
   -h|--help              display options list on console
   --hh|--verbose         write StandardError datastream to console
   --debug                switch to write debug files to console
+  --ver|version          display program version number on console
 
 Configuration file
-  A configuration file can be used for various configuration options
-	 The file is called "aatb_config.ini" and is located in the program directory
-  If the file does not exist or is unreadable, the program will use defaults.
+  A configuration file can be used for various configuration options.
+  The file is called "aatb_config.ini" and is located in the program directory. If the file does not
+  exist or is unreadable, the program will use defaults. 
+  The configuration file is in standard INI format, with sections and key-value pairs. The following
+  is an example of the configuration file format. The user can edit the file to change the default.
 
   # Comments start with "#" character
   # format: key = arguments
@@ -274,7 +279,8 @@ Dependencies and limitations
   https://github.com/rickyah/ini-parser
 
 External Windows programs called from this script (must be in path). The installation script will
-create a directory "c:\Program Files\Audio Tools" to install these programs.
+install these programs to the c:\Program Files|Audio Archive Toolbox directory, and add that
+directory to the Windows environment path.
   flac            Freeware Lossless Audic Codec
   fdkaac          Frauhoefer AAC encoder
   id3             Tagging program for mp3 files
